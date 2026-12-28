@@ -31,7 +31,11 @@ from slowapi.util import get_remote_address
 
 
 def get_bool_env_var(key, default=False):
-    value = os.environ.get(key, default)
+    value = os.environ.get(key)
+    if value is None or not value.strip():
+        value = default
+    else:
+        value = value.strip()
     return bool(strtobool(str(value)))
 
 
