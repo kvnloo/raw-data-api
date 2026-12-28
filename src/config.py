@@ -36,7 +36,7 @@ def get_bool_env_var(key, default=False):
         value = default
     else:
         value = value.strip()
-    return bool(strtobool(str(value)))
+    return bool(strtobool(str(value).strip()))
 
 
 CONFIG_FILE_PATH = "config.txt"

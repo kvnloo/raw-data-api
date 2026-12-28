@@ -27,6 +27,8 @@ def test_get_bool_env_var_unset_and_valid_values(monkeypatch):
     assert get_bool_env_var("TEST_BOOL_FLAG", True) is True
     assert get_bool_env_var("TEST_BOOL_FLAG", "false") is False
     assert get_bool_env_var("TEST_BOOL_FLAG", "true") is True
+    assert get_bool_env_var("TEST_BOOL_FLAG", " false ") is False
+    assert get_bool_env_var("TEST_BOOL_FLAG", " true ") is True
 
     for truthy in ("true", "True", "1", "yes", " true "):
         monkeypatch.setenv("TEST_BOOL_FLAG", truthy)
@@ -44,6 +46,7 @@ def test_get_bool_env_var_invalid_non_empty_value_raises(monkeypatch):
 
 
 def test_config_import_succeeds_with_empty_workflow_secret_flags(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("EXPORT_PATH", str(tmp_path / "exports"))
     for key in (
         "ALLOW_BIND_ZIP_FILTER",
@@ -61,3 +64,9 @@ def test_config_import_succeeds_with_empty_workflow_secret_flags(monkeypatch, tm
     assert module.ALLOW_BIND_ZIP_FILTER is False
     assert module.ENABLE_HDX_EXPORTS is False
     assert module.ENABLE_POLYGON_STATISTICS_ENDPOINTS is False
+
+
+def test_get_bool_env_var_empty_string_with_whitespace_string_default(monkeypatch):
+    monkeypatch.setenv("TEST_BOOL_FLAG", "")
+    assert get_bool_env_var("TEST_BOOL_FLAG", " true ") is True
+    assert get_bool_env_var("TEST_BOOL_FLAG", " false ") is False
